@@ -56,8 +56,19 @@ with col1:
 
     if uploaded_file:
         image = Image.open(uploaded_file)
+        # Convertir a RGB si es necesario
+        if image.mode != 'RGB':
+            image = image.convert('RGB')
         img_array = np.array(image)
-        st.image(image, caption="Original: " + str(image.size[0]) + "x" + str(image.size[1]))
+        w, h = image.size
+        # Crear preview pequeno para mostrar
+        max_preview = 800
+        if w > max_preview or h > max_preview:
+            ratio = min(max_preview/w, max_preview/h)
+            preview = image.resize((int(w*ratio), int(h*ratio)), Image.LANCZOS)
+        else:
+            preview = image
+        st.image(preview, caption="Original: " + str(w) + "x" + str(h))
 
 with col2:
     st.subheader("Ajustes")
@@ -80,7 +91,14 @@ if uploaded_file:
 
             st.subheader("Resultado")
             result_image = Image.fromarray(img)
-            st.image(result_image, caption="Mejorada: " + str(result_image.size[0]) + "x" + str(result_image.size[1]))
+            rw, rh = result_image.size
+            # Crear preview del resultado
+            if rw > 800 or rh > 800:
+                ratio = min(800/rw, 800/rh)
+                result_preview = result_image.resize((int(rw*ratio), int(rh*ratio)), Image.LANCZOS)
+            else:
+                result_preview = result_image
+            st.image(result_preview, caption="Mejorada: " + str(rw) + "x" + str(rh))
 
             buf = io.BytesIO()
             result_image.save(buf, format="PNG")
